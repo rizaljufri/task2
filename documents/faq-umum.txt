@@ -1,0 +1,10 @@
+PERTANYAAN UMUM (FAQ)
+
+T: Apakah pengunjung harus login untuk menggunakan chatbot ini?
+J: Tidak. Chatbot dapat diakses langsung oleh publik tanpa sign in atau registrasi akun.
+
+T: Di mana saya menaruh dokumen sumber untuk chatbot?
+J: Letakkan semua file dokumen di dalam folder "documents" yang berada satu folder dengan aplikasi chatbot. Chatbot akan membaca ulang folder tersebut secara otomatis saat ada file baru atau perubahan.
+
+T: Bagaimana jika ingin memakai AI seperti Gemini atau OpenAI?
+J: Cukup salin file .env.example menjadi .env lalu isi GEMINI_API_KEY atau OPENAI_API_KEY di server. Pengunjung publik tetap tidak perlu memasukkan API key atau login.

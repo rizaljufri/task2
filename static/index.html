@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten Dokumen Publik</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --user-bubble: #2563eb;
+      --user-text: #ffffff;
+      --bot-bubble: #ffffff;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .public-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      width: fit-content;
+    }
+
+    .sidebar-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .refresh-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 11px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover { background: #e2e8f0; }
+
+    .doc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .doc-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .doc-name {
+      font-weight: 600;
+      word-break: break-word;
+      margin-bottom: 3px;
+    }
+
+    .doc-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mode-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .clear-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover { background: var(--surface-alt); }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.assistant { align-items: flex-start; }
+
+    .bubble {
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 85%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: var(--shadow);
+    }
+
+    .msg-row.user .bubble {
+      background: var(--user-bubble);
+      color: var(--user-text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.assistant .bubble {
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      max-width: 85%;
+    }
+
+    .source-chip {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid #bfdbfe;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .composer-wrap {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .composer {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font: inherit;
+      font-size: 14px;
+      min-height: 46px;
+      max-height: 140px;
+      outline: none;
+      background: var(--surface-alt);
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      height: 46px;
+    }
+
+    .send-btn:hover { background: var(--accent-hover); }
+    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .messages { padding: 16px; }
+      .composer-wrap { padding: 12px 16px; }
+      .bubble { max-width: 95%; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">AI</div>
+      <h1 id="brandTitle">Asisten Dokumen Publik</h1>
+    </div>
+    <div class="public-pill">Akses Publik · Tanpa Sign In</div>
+
+    <div class="sidebar-section-title">
+      <span>Dokumen Sumber</span>
+      <button class="refresh-btn" id="refreshDocsBtn" type="button">Muat Ulang</button>
+    </div>
+    <ul class="doc-list" id="docList">
+      <li class="doc-item">Memuat daftar dokumen...</li>
+    </ul>
+
+    <div class="mode-footer" id="modeFooter">Mode: Memeriksa...</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 class="topbar-title" id="topTitle">Asisten Dokumen Publik</h2>
+        <p class="topbar-sub">Jawaban bersumber langsung dari folder dokumen server</p>
+      </div>
+      <button class="clear-btn" id="clearChatBtn" type="button">Percakapan Baru</button>
+    </header>
+
+    <section class="messages" id="messages"></section>
+
+    <div class="composer-wrap">
+      <form class="composer" id="chatForm">
+        <textarea id="questionInput" rows="1" placeholder="Tanyakan sesuatu tentang isi dokumen... (Enter untuk kirim)" required></textarea>
+        <button class="send-btn" id="sendBtn" type="submit">Kirim</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const docListEl = document.getElementById("docList");
+    const modeFooterEl = document.getElementById("modeFooter");
+    const chatForm = document.getElementById("chatForm");
+    const questionInput = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const refreshDocsBtn = document.getElementById("refreshDocsBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const brandTitleEl = document.getElementById("brandTitle");
+    const topTitleEl = document.getElementById("topTitle");
+
+    const STORAGE_KEY = "public_doc_chatbot_session_v1";
+    let welcomeText = "Halo! Silakan ajukan pertanyaan seputar dokumen yang tersedia. Tidak perlu login.";
+    let history = [];
+    let uiMessages = [];
+
+    function saveSession() {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ history, uiMessages }));
+      } catch (_) {}
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function appendMessage(role, text, sources = [], persist = true) {
+      const row = document.createElement("div");
+      row.className = "msg-row " + role;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+
+      if (sources && sources.length > 0) {
+        const srcWrap = document.createElement("div");
+        srcWrap.className = "sources";
+        sources.forEach((s) => {
+          const chip = document.createElement("span");
+          chip.className = "source-chip";
+          chip.textContent = s.location ? `${s.filename} · ${s.location}` : s.filename;
+          chip.title = s.excerpt || "";
+          srcWrap.appendChild(chip);
+        });
+        row.appendChild(srcWrap);
+      }
+
+      messagesEl.appendChild(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      if (persist) {
+        uiMessages.push({ role, text, sources });
+        if (uiMessages.length > 40) uiMessages = uiMessages.slice(-40);
+        saveSession();
+      }
+      return bubble;
+    }
+
+    async function loadHealthAndDocs() {
+      try {
+        const [healthRes, docsRes] = await Promise.all([
+          fetch("/api/health"),
+          fetch("/api/documents"),
+        ]);
+        const health = await healthRes.json();
+        const docsData = await docsRes.json();
+
+        if (health.title) {
+          document.title = health.title;
+          brandTitleEl.textContent = health.title;
+          topTitleEl.textContent = health.title;
+        }
+        if (health.welcome) {
+          welcomeText = health.welcome;
+        }
+
+        const modeLabels = {
+          gemini: "AI Gemini (Server Key)",
+          openai: "AI OpenAI (Server Key)",
+          local: "Pencarian Dokumen Lokal",
+        };
+        modeFooterEl.textContent = "Mode: " + (modeLabels[docsData.mode] || docsData.mode);
+
+        docListEl.innerHTML = "";
+        if (!docsData.documents || docsData.documents.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "doc-item";
+          empty.textContent = "Belum ada dokumen di folder sumber.";
+          docListEl.appendChild(empty);
+        } else {
+          docsData.documents.forEach((doc) => {
+            const li = document.createElement("li");
+            li.className = "doc-item";
+            li.innerHTML = `
+              <div class="doc-name"></div>
+              <div class="doc-meta"></div>
+            `;
+            li.querySelector(".doc-name").textContent = doc.filename;
+            li.querySelector(".doc-meta").textContent =
+              `${formatBytes(doc.size_bytes)} · ${doc.chunk_count} bagian`;
+            docListEl.appendChild(li);
+          });
+        }
+      } catch (err) {
+        modeFooterEl.textContent = "Gagal memuat status server";
+      }
+    }
+
+    function resetChat() {
+      history = [];
+      uiMessages = [];
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      messagesEl.innerHTML = "";
+      appendMessage("assistant", welcomeText, [], true);
+    }
+
+    function restoreSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.uiMessages) || parsed.uiMessages.length === 0) {
+          return false;
+        }
+        history = Array.isArray(parsed.history) ? parsed.history : [];
+        uiMessages = parsed.uiMessages;
+        messagesEl.innerHTML = "";
+        uiMessages.forEach((m) => appendMessage(m.role, m.text, m.sources || [], false));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    refreshDocsBtn.addEventListener("click", async () => {
+      refreshDocsBtn.disabled = true;
+      await fetch("/api/reload", { method: "POST" });
+      await loadHealthAndDocs();
+      refreshDocsBtn.disabled = false;
+    });
+
+    clearChatBtn.addEventListener("click", resetChat);
+
+    questionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = questionInput.value.trim();
+      if (!text) return;
+
+      questionInput.value = "";
+      appendMessage("user", text, [], true);
+      const pendingBubble = appendMessage("assistant", "Mencari jawaban di dokumen...", [], false);
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, history }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          pendingBubble.textContent = errData.detail || "Terjadi kesalahan pada server.";
+          return;
+        }
+
+        const data = await res.json();
+        pendingBubble.parentElement.remove();
+        history.push({ role: "user", content: text });
+        history.push({ role: "assistant", content: data.answer });
+        if (history.length > 16) history = history.slice(-16);
+        appendMessage("assistant", data.answer, data.sources || [], true);
+      } catch (err) {
+        pendingBubble.textContent = "Tidak dapat terhubung ke server.";
+      } finally {
+        sendBtn.disabled = false;
+        questionInput.focus();
+      }
+    });
+
+    (async () => {
+      await loadHealthAndDocs();
+      if (!restoreSession()) {
+        resetChat();
+      }
+    })();
+  </script>
+</body>
+</html>
