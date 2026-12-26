@@ -71,6 +71,7 @@ export default function AdminPanel({
   // Settings form
   const [botName, setBotName] = useState('TanyaDok');
   const [welcomeMessage, setWelcomeMessage] = useState('');
+  const [geminiModel, setGeminiModel] = useState('gemini-3.5-flash-lite');
   const [geminiApiKey, setGeminiApiKey] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -106,6 +107,7 @@ export default function AdminPanel({
       setAdminState({ loading: false, isAdmin: true, error: '', data });
       setBotName(data.config?.botName || 'TanyaDok');
       setWelcomeMessage(data.config?.welcomeMessage || '');
+      setGeminiModel(data.config?.geminiModel || 'gemini-3.5-flash-lite');
     } catch (err) {
       setAdminState({ loading: false, isAdmin: false, error: err.message, data: null });
     }
@@ -229,7 +231,7 @@ export default function AdminPanel({
         ...(await getAuthHeaders()),
         'Content-Type': 'application/json',
       };
-      const payload = { botName, welcomeMessage };
+      const payload = { botName, welcomeMessage, geminiModel };
       if (geminiApiKey.trim()) {
         payload.geminiApiKey = geminiApiKey.trim();
       }
@@ -619,6 +621,20 @@ export default function AdminPanel({
                 onChange={(e) => setWelcomeMessage(e.target.value)}
                 maxLength={500}
                 className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500 resize-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Model Gemini
+              </label>
+              <input
+                type="text"
+                value={geminiModel}
+                onChange={(e) => setGeminiModel(e.target.value)}
+                maxLength={80}
+                placeholder="gemini-3.5-flash-lite"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:border-indigo-500"
               />
             </div>
 

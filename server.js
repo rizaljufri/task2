@@ -97,6 +97,8 @@ async function seedInitialDocumentsIfNeeded(config) {
   return seedPromise;
 }
 
+const DEFAULT_GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+
 async function getAppConfig() {
   const ref = db.collection('app_config').doc('main');
   const snap = await ref.get();
@@ -106,6 +108,7 @@ async function getAppConfig() {
       welcomeMessage: DEFAULT_WELCOME,
       adminEmails: DEFAULT_ADMIN_EMAILS,
       geminiApiKey: '',
+      geminiModel: DEFAULT_GEMINI_MODEL,
       seeded: false,
       updatedAt: new Date().toISOString(),
     };
@@ -124,6 +127,7 @@ async function getAppConfig() {
     welcomeMessage: data.welcomeMessage || DEFAULT_WELCOME,
     adminEmails: mergedAdmins,
     geminiApiKey: data.geminiApiKey || '',
+    geminiModel: (data.geminiModel || DEFAULT_GEMINI_MODEL).trim(),
     seeded: Boolean(data.seeded),
     updatedAt: data.updatedAt || new Date().toISOString(),
   };
@@ -320,6 +324,7 @@ app.post('/api/chat', async (req, res) => {
       chunks: kb.chunks,
       documents: kb.documents,
       geminiApiKey: kb.config.geminiApiKey,
+      geminiModel: kb.config.geminiModel,
     });
 
     // Best-effort log to chat_logs
@@ -355,6 +360,7 @@ app.get('/api/admin/me', requireAdmin, async (req, res) => {
       config: {
         botName: config.botName,
         welcomeMessage: config.welcomeMessage,
+        geminiModel: config.geminiModel || DEFAULT_GEMINI_MODEL,
         hasGeminiKey: Boolean((config.geminiApiKey || process.env.GEMINI_API_KEY || '').trim()),
         geminiKeySource: config.geminiApiKey ? 'admin' : process.env.GEMINI_API_KEY ? 'env' : 'none',
       },
@@ -511,10 +517,15 @@ app.put('/api/admin/settings', requireAdmin, async (req, res) => {
     const botName = String(req.body?.botName || config.botName).trim().slice(0, 80) || DEFAULT_BOT_NAME;
     const welcomeMessage =
       String(req.body?.welcomeMessage || config.welcomeMessage).trim().slice(0, 500) || DEFAULT_WELCOME;
+    const geminiModel =
+      String(req.body?.geminiModel || config.geminiModel || DEFAULT_GEMINI_MODEL)
+        .trim()
+        .slice(0, 80) || DEFAULT_GEMINI_MODEL;
 
     const updates = {
       botName,
       welcomeMessage,
+      geminiModel,
       adminEmails: config.adminEmails,
       updatedAt: new Date().toISOString(),
     };
@@ -531,6 +542,7 @@ app.put('/api/admin/settings', requireAdmin, async (req, res) => {
     res.json({
       botName: updates.botName,
       welcomeMessage: updates.welcomeMessage,
+      geminiModel: updates.geminiModel,
       hasGeminiKey: Boolean((updates.geminiApiKey || process.env.GEMINI_API_KEY || '').trim()),
     });
   } catch (err) {
