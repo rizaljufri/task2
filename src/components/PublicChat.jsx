@@ -8,7 +8,6 @@ import {
   FileCode2,
   Sun,
   Moon,
-  Share2,
   Check,
   Shield,
   BookOpen,
@@ -101,7 +100,6 @@ export default function PublicChat({
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMsgId, setCopiedMsgId] = useState(null);
 
   const messagesEndRef = useRef(null);
@@ -167,13 +165,6 @@ export default function PublicChat({
     }
   }
 
-  function handleShareLink() {
-    const publicUrl = `${window.location.origin}/`;
-    navigator.clipboard?.writeText(publicUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2200);
-  }
-
   function handleCopyMessage(msg) {
     navigator.clipboard?.writeText(msg.content);
     setCopiedMsgId(msg.id);
@@ -213,23 +204,6 @@ export default function PublicChat({
           )}
           <button
             type="button"
-            onClick={handleShareLink}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/85 dark:bg-slate-800/85 border border-slate-200/80 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer shadow-2xs"
-          >
-            {copiedLink ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="text-emerald-600 dark:text-emerald-400">Tersalin!</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Bagikan Link</span>
-              </>
-            )}
-          </button>
-          <button
-            type="button"
             onClick={onToggleDark}
             className="p-2 rounded-xl bg-white/85 dark:bg-slate-800/85 border border-slate-200/80 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer"
             aria-label="Ubah tema"
@@ -259,7 +233,7 @@ export default function PublicChat({
                   <Sparkles className="w-8 h-8" />
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white max-w-xl">
-                  Mau cari info apa hari ini?
+                  Halo...mau nanya apa sih..?
                 </h2>
               </div>
             ) : (
