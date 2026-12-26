@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection `documents/{docId}`:
+//     Publicly readable document metadata written exclusively by the Express backend (Firebase Admin SDK).
+//     Fields: title (string <= 200), originalFilename (string <= 255), fileType (string: pdf|docx|xlsx),
+//     fileSize (number), chunkCount (number), charCount (number), pageOrSheetCount (number),
+//     summary (string <= 600), suggestedQuestions (list), isPublic (bool), ownerId (string <= 128),
+//     createdAt (string), updatedAt (string).
+// - Collection `document_chunks/{chunkId}`:
+//     Server-only indexed document text chunks used for Q&A retrieval.
+// - Collection `app_config/{configId}`:
+//     Server-only chatbot settings including admin email allowlist and optional Gemini API key.
+// - Collection `chat_logs/{logId}`:
+//     Server-only anonymous public Q&A interaction logs.
+//
+// Access Matrix:
+// - `documents/{docId}`:
+//     get, list: public (unauthenticated allowed) ONLY when resource.data.isPublic == true
+//                (matches public chatbot requirement and client query where('isPublic', '==', true)).
+//     create, update, delete: server-only (Admin SDK); denied to all client SDKs.
+// - `document_chunks/{chunkId}`:
+//     read, write: server-only (Admin SDK); denied to all client SDKs.
+// - `app_config/{configId}`:
+//     read, write: server-only (Admin SDK); denied to all client SDKs.
+// - `chat_logs/{logId}`:
+//     read, write: server-only (Admin SDK); denied to all client SDKs.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /documents/{docId} {
+      allow get, list: if resource.data.isPublic == true;
+      allow create, update, delete: if false;
+    }
+
+    match /document_chunks/{chunkId} {
+      allow read, write: if false;
+    }
+
+    match /app_config/{configId} {
+      allow read, write: if false;
+    }
+
+    match /chat_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

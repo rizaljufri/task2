@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "Document": {
+      "title": "Document",
+      "description": "Metadata for an uploaded public knowledge-base document (PDF, DOCX, or XLSX).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Display title of the document",
+          "maxLength": 200
+        },
+        "originalFilename": {
+          "type": "string",
+          "description": "Original uploaded filename",
+          "maxLength": 255
+        },
+        "fileType": {
+          "type": "string",
+          "description": "Document format: pdf, docx, or xlsx",
+          "pattern": "^(pdf|docx|xlsx)$"
+        },
+        "fileSize": {
+          "type": "number",
+          "description": "File size in bytes"
+        },
+        "chunkCount": {
+          "type": "number",
+          "description": "Number of indexed text chunks"
+        },
+        "charCount": {
+          "type": "number",
+          "description": "Total extracted character count"
+        },
+        "pageOrSheetCount": {
+          "type": "number",
+          "description": "Number of pages (PDF), sheets (XLSX), or sections (DOCX)"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short excerpt or summary of the document",
+          "maxLength": 600
+        },
+        "suggestedQuestions": {
+          "type": "array",
+          "description": "Sample questions visitors can ask about this document"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the document is visible in the public chatbot"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Admin UID who uploaded or last updated the document",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO 8601 creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 last update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "originalFilename",
+        "fileType",
+        "fileSize",
+        "chunkCount",
+        "charCount",
+        "isPublic",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DocumentChunk": {
+      "title": "DocumentChunk",
+      "description": "Indexed text chunk belonging to a Document, read exclusively by the server for Q&A retrieval.",
+      "type": "object",
+      "properties": {
+        "docId": {
+          "type": "string",
+          "description": "Parent document ID",
+          "maxLength": 128
+        },
+        "docTitle": {
+          "type": "string",
+          "description": "Parent document title",
+          "maxLength": 200
+        },
+        "fileType": {
+          "type": "string",
+          "description": "Parent document format",
+          "pattern": "^(pdf|docx|xlsx)$"
+        },
+        "chunkIndex": {
+          "type": "number",
+          "description": "Zero-based order of this chunk"
+        },
+        "sectionLabel": {
+          "type": "string",
+          "description": "Human-readable page, sheet, or section label",
+          "maxLength": 120
+        },
+        "content": {
+          "type": "string",
+          "description": "Extracted plain text content of this chunk",
+          "maxLength": 4000
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Admin UID who owns the parent document",
+          "maxLength": 128
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the chunk is searchable by public visitors"
+        }
+      },
+      "required": [
+        "docId",
+        "docTitle",
+        "fileType",
+        "chunkIndex",
+        "sectionLabel",
+        "content",
+        "ownerId",
+        "isPublic"
+      ]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Server-only chatbot settings including admin email allowlist and optional Gemini API key.",
+      "type": "object",
+      "properties": {
+        "botName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "welcomeMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "adminEmails": {
+          "type": "array"
+        },
+        "geminiApiKey": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": ["botName", "adminEmails", "updatedAt"]
+    },
+    "ChatLog": {
+      "title": "ChatLog",
+      "description": "Server-recorded anonymous public Q&A interaction log for admin insights.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "answerPreview": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "mode": {
+          "type": "string",
+          "pattern": "^(gemini|smart-search)$"
+        },
+        "sourceCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": ["question", "mode", "sourceCount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/documents/{docId}": {
+      "schema": "Document",
+      "description": "Publicly readable document metadata; writes are server-only via Admin SDK."
+    },
+    "/document_chunks/{chunkId}": {
+      "schema": "DocumentChunk",
+      "description": "Server-only indexed document chunks used for Q&A retrieval."
+    },
+    "/app_config/{configId}": {
+      "schema": "AppConfig",
+      "description": "Server-only application configuration and optional AI credentials."
+    },
+    "/chat_logs/{logId}": {
+      "schema": "ChatLog",
+      "description": "Server-only chat interaction logs."
+    }
+  }
+}
